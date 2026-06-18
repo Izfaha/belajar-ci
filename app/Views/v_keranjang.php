@@ -8,7 +8,7 @@ if (session()->getFlashData('success')) {
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 <?php
-}
+} //<strong>select kelurahan</strong>
 ?>
 <?php echo form_open('keranjang/edit') ?>
 <table class="table datatable">
@@ -51,6 +51,10 @@ if (session()->getFlashData('success')) {
 <button type="submit" class="btn btn-primary">Perbarui Keranjang</button>
 
 <a class="btn btn-warning" href="<?php echo base_url() ?>keranjang/clear">Kosongkan Keranjang</a>
+
+<?php if (!empty($items)) : ?>
+    <a class="btn btn-success" href="<?php echo base_url() ?>checkout">Selesai Belanja</a>
+<?php endif; ?>
 
 <?php echo form_close() ?>
 <?= $this->endSection() ?>
