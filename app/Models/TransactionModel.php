@@ -12,7 +12,14 @@ class TransactionModel extends Model
     protected $returnType       = 'array';
     protected $useSoftDeletes   = true;
     protected $protectFields    = true;
-    protected $allowedFields    = [];
+    protected $allowedFields    = [
+        'username', 
+        'alamat', 
+        'ongkir', 
+        'diskon', // <-- Wajib didaftarkan agar nilai diskon tersimpan
+        'total_harga', 
+        'status'
+    ];
 
     protected bool $allowEmptyInserts = true;
     protected bool $updateOnlyChanged = true;

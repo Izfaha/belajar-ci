@@ -84,6 +84,13 @@
                     <td>Subtotal</td>
                     <td><?= number_to_currency($total, 'IDR') ?></td>
                 </tr>
+                <!-- ini diskon -->
+                <tr style="color: red;">
+                    <td colspan="2"></td>
+                    <td>Diskon</td>
+                    <td><span id="label_diskon">-IDR 0 (0%)</span></td>
+                </tr>
+                <!-- akhir diskon -->
                 <tr>
                     <td colspan="2"></td>
                     <td>Total</td>
@@ -100,12 +107,40 @@
         let ongkir = 0;
         let subtotal = <?= $total ?>;
 
+        // 2. TAMBAH: Logika penentuan persentase dan nilai diskon di JavaScript
+        let persenDiskon = 0;
+        let labelPersen = '0%';
+
+        if (subtotal >= 50000000) {
+            persenDiskon = 0.15;
+            labelPersen = '15%';
+        } else if (subtotal >= 30000000) {
+            persenDiskon = 0.10;
+            labelPersen = '10%';
+        } else if (subtotal >= 10000000) {
+            persenDiskon = 0.05;
+            labelPersen = '5%';
+        }
+
+        let nilaiDiskon = subtotal * persenDiskon;
+
+        // akhir logika penentuan prosentase
+
         hitungTotal();
 
         function hitungTotal() {
-            let total = subtotal + ongkir;
+            // Rumus hitung total disesuaikan -> (subtotal - diskon) + ongkir
+            let total = (subtotal - nilaiDiskon) + ongkir;
 
             $("#ongkir").val(ongkir);
+            
+            // Manipulasi isi teks diskon agar sesuai format gambar (Berwarna merah jika ada diskon)
+            if (nilaiDiskon > 0) {
+                $("#label_diskon").text(`-IDR ${nilaiDiskon.toLocaleString('id-ID')} (${labelPersen})`);
+            } else {
+                $("#label_diskon").text(`IDR 0 (0%)`);
+            }
+
             $("#total").text(`IDR ${total.toLocaleString('id-ID')}`);
             $("#total_harga").val(total);
         }
@@ -143,6 +178,8 @@
                     destination: id_kelurahan
                 },
                 success: function(data) {
+                    // Tambahkan opsi default kosong agar memicu event change dengan benar saat memilih layanan pertama kali
+                    $("#layanan").append('<option value="0">-- Pilih Layanan --</option>');
                     data.forEach(function(item) {
                         $("#layanan").append(
                             $('<option>', {
@@ -155,7 +192,7 @@
             });
 
             $("#layanan").on('change', function() {
-                ongkir = parseInt($(this).val());
+                ongkir = parseInt($(this).val()) || 0;
                 hitungTotal();
             });
         });
