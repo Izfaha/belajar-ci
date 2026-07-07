@@ -1,0 +1,6 @@
+projectKey=project-pwl
+serverUrl=https://sonarqube.izfaha.my.id
+serverVersion=26.6.0.123539
+dashboardUrl=https://sonarqube.izfaha.my.id/dashboard?id=project-pwl
+ceTaskId=90a7eb68-c8da-4519-b92e-b317dd501020
+ceTaskUrl=https://sonarqube.izfaha.my.id/api/ce/task?id=90a7eb68-c8da-4519-b92e-b317dd501020

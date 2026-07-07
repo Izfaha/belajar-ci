@@ -16,7 +16,7 @@ class TransaksiController extends BaseController
 
     public function __construct()
     {
-        helper(['number', 'form']);
+        helper(['number', 'form', 'Transaksi_helper']);
         $this->cart = service('cart');
         $this->transactionModel = new TransactionModel();
         $this->transactionDetailModel = new TransactionDetailModel();
@@ -165,18 +165,41 @@ class TransaksiController extends BaseController
         $db = \Config\Database::connect();
         $db->transStart();
 
-        $subtotal = 0;
+        // 1. Hitung total harga murni dari seluruh produk di keranjang (Base Total)
+        $total_harga = 0;
         foreach ($cartItems as $item) {
-            $subtotal += $item['qty'] * $item['price'];
+            $total_harga += $item['qty'] * $item['price'];
         }
 
         $ongkir = (int) $this->request->getPost('ongkir');
 
+        // Mengambil kode kupon dari input field form checkout (v_checkout)
+        $kupon_code = $this->request->getPost('kode_kupon');
+
+        // 2. Hitung komponen biaya tambahan & potongan menggunakan Helper Transaksi
+        $biaya_admin  = hitung_biaya_admin($total_harga);
+        $diskon_kupon = hitung_diskon_kupon($total_harga, $kupon_code);
+        $cashback     = hitung_cashback($total_harga);
+
+        // Rumus Grand Total berdasarkan Lembar Soal UAS:
+        // Subtotal Akhir = Total Harga - Diskon Kupon + Biaya Admin
+        // Grand Total = Subtotal Akhir + Ongkir
+        $subtotal_final = $total_harga - $diskon_kupon + $biaya_admin;
+        $grand_total    = $subtotal_final + $ongkir;
+
+        // susun data transaksi
         $transaction = [
             'username'    => $this->request->getPost('username'),
             'alamat'      => $this->request->getPost('alamat'),
             'ongkir'      => $ongkir,
-            'total_harga' => $subtotal + $ongkir,
+            'total_harga' => $total_harga,
+            // Field Baru Hasil Kalkulasi Fitur Tambahan
+            'biaya_admin'  => $biaya_admin,
+            'kupon_code'   => !empty($kupon_code) ? strtoupper(trim($kupon_code)) : null,
+            'diskon_kupon' => $diskon_kupon,
+            'cashback'     => $cashback,
+            // Nilai total akhir setelah digabung ongkir, biaya admin, dan diskon kupon
+            'grand_total'  => $grand_total,
             'status'      => 0,
         ];
 
